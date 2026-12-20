@@ -1,0 +1,168 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Super Mario 63</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden;
+      -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    #player { position: fixed; inset: 0; }
+    ruffle-player { width: 100% !important; height: 100% !important; }
+  </style>
+  <script>
+    window.RufflePlayer = window.RufflePlayer || {};
+    window.RufflePlayer.config = {
+      autoplay: "on",
+      unmute: "on",
+      letterbox: "inline",
+      preferredRenderer: "canvas",
+      wakeLock: "touch",
+      contextMenu: "off",
+      showControlbar: "never"
+    };
+  </script>
+</head>
+<body>
+  <div id="player">
+    <object type="application/x-shockwave-flash" data="Super_Mario_63_2010.swf" width="100%" height="100%">
+      <param name="movie" value="Super_Mario_63_2010.swf">
+    </object>
+  </div>
+  <script src="ruffle.js"></script>
+  <script>
+    // Key injection shim for the native Android overlay.
+    // Dispatches real DOM KeyboardEvents at the ruffle-player element so
+    // Flash/Ruffle sees them without needing DOM focus. Android keycodes in,
+    // DOM event init out.
+    // The player's real home is unknown (telemetry showed neither a
+    // ruffle-player element nor a top-level canvas): resolve the dispatch
+    // target at call time: ruffle-player -> iframe contentDocument -> body.
+    var __sm63CachedTarget = null;
+    function __sm63Target() {
+      if (__sm63CachedTarget && __sm63CachedTarget.isConnected) return __sm63CachedTarget;
+      var p = document.querySelector('ruffle-player');
+      if (p) return (__sm63CachedTarget = p);
+      // The player canvas may live inside a shadow root or an iframe; query
+      // selectors do not pierce either, so walk and check explicitly.
+      var cv = document.querySelector('canvas');
+      if (cv) return (__sm63CachedTarget = cv);
+      var f = document.querySelector('iframe');
+      if (f && f.contentDocument) {
+        var ic = f.contentDocument.querySelector('canvas');
+        if (ic) return (__sm63CachedTarget = ic);
+        if (f.contentDocument.body) return (__sm63CachedTarget = f.contentDocument.body);
+      }
+      var all = document.querySelectorAll('*');
+      for (var i = 0; i < all.length; i++) {
+        var sr = all[i].shadowRoot;
+        if (!sr) continue;
+        var sc = sr.querySelector('canvas');
+        if (sc) return (__sm63CachedTarget = sc);
+      }
+      return (__sm63CachedTarget = document.body);
+    }
+    window.__sm63Key = function (androidCode, down) {
+      var MAP = {
+        19: { code: 'ArrowUp',    key: 'ArrowUp',    keyCode: 38 },
+        20: { code: 'ArrowDown',  key: 'ArrowDown',  keyCode: 40 },
+        21: { code: 'ArrowLeft',  key: 'ArrowLeft',  keyCode: 37 },
+        22: { code: 'ArrowRight', key: 'ArrowRight', keyCode: 39 },
+        31: { code: 'KeyC',       key: 'c',          keyCode: 67 },
+        44: { code: 'KeyP',       key: 'p',          keyCode: 80 },
+        52: { code: 'KeyX',       key: 'x',          keyCode: 88 },
+        54: { code: 'KeyZ',       key: 'z',          keyCode: 90 },
+        59: { code: 'ShiftLeft',  key: 'Shift',      keyCode: 16 },
+        60: { code: 'ShiftRight', key: 'Shift',      keyCode: 16 },
+        62: { code: 'Space',      key: ' ',          keyCode: 32 },
+        13: { code: 'Equal',      key: '=',          keyCode: 187 },
+        126:{ code: 'Minus',      key: '-',          keyCode: 189 }
+      };
+      var m = MAP[androidCode];
+      if (!m) return 'nomap:' + androidCode;
+      var el = __sm63Target();
+      var ev = new KeyboardEvent(down ? 'keydown' : 'keyup', {
+        code: m.code, key: m.key, keyCode: m.keyCode, which: m.keyCode,
+        bubbles: true, cancelable: true, composed: true
+      });
+      el.dispatchEvent(ev);
+      return 'ok';
+    };
+    // Telemetry: what stage of content init we reach, and whether the page
+    // main thread and render loop stay alive. Phone-only black-screen bug:
+    // process survives, so this is the only witness.
+    (function () {
+      var t0 = Date.now();
+      function log(msg) { console.log('SM63TELEM ' + msg); }
+      log('script-eval');
+      var iv = setInterval(function () {
+        var dt = Date.now() - t0;
+        var p = document.querySelector('ruffle-player');
+        var f = document.querySelector('iframe');
+        var cv = null;
+        if (p && p.shadowRoot) cv = p.shadowRoot.querySelector('canvas');
+        if (!cv) cv = document.querySelector('canvas');
+        var cvInIframe = null;
+        if (f && f.contentDocument) {
+          var ic = f.contentDocument.querySelector('canvas');
+          cvInIframe = ic ? (ic.width + 'x' + ic.height) : 'none';
+        }
+        var tags = [];
+        for (var i = 0; i < document.body.children.length; i++) tags.push(document.body.children[i].tagName);
+        var sh = [];
+        var all = document.querySelectorAll('*');
+        for (var j = 0; j < all.length; j++) {
+          var sr = all[j].shadowRoot;
+          if (!sr) continue;
+          var sc = sr.querySelector('canvas');
+          sh.push(all[j].tagName + (sc ? ':canvas' + sc.width + 'x' + sc.height : ':nosc'));
+        }
+        log('dt=' + dt + ' player=' + !!p + ' iframe=' + (f ? (f.src || 'srcless') : 'no') +
+            ' cvIframe=' + (cvInIframe === null ? 'n/a' : cvInIframe) +
+            ' cvTop=' + (cv ? (cv.width + 'x' + cv.height) : 'none') +
+            ' shadows=' + (sh.length ? sh.join('|') : 'none') + ' body=' + tags.join(','));
+        if (dt > 90000) clearInterval(iv);
+      }, 3000);
+      var frames = 0;
+      function tick() { frames++; requestAnimationFrame(tick); }
+      requestAnimationFrame(tick);
+      setTimeout(function () {
+        var f0 = frames;
+        setTimeout(function () { log('raf-fps~' + ((frames - f0) / 5).toFixed(1)); }, 5000);
+      }, 8000);
+    })();
+    console.log('SM63SHIM ready');
+    // Harmless self-test: a lone keyup proves the dispatch path is wired.
+    setTimeout(function () {
+      try { console.log('SM63SHIM selftest ' + window.__sm63Key(54, false)); } catch (e) { console.log('SM63SHIM selftest failed ' + e); }
+    }, 4000);
+    // Long-press used to raise a right-click style menu over the game
+    // (Ruffle's context menu + WebView's). Kill it at every layer: config
+    // above, capture-phase event block here, and hide the overlay node if
+    // one still gets created inside the player's shadow root.
+    document.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+    window.addEventListener('load', function () {
+      var tries = 0;
+      var kill = function () {
+        var p = document.querySelector('ruffle-object') || document.querySelector('ruffle-player');
+        var sr = p && p.shadowRoot;
+        var ov = sr && sr.getElementById('context-menu-overlay');
+        if (ov) ov.style.display = 'none';
+        if (tries++ < 20) setTimeout(kill, 500);
+      };
+      kill();
+    });
+    // Keep the player focused whenever the user taps the game area, so any
+    // focus-dependent path also works.
+    window.addEventListener('load', function () {
+      var p = document.querySelector('ruffle-player');
+      if (!p) return;
+      p.addEventListener('pointerdown', function () { try { p.focus(); } catch (e) {} });
+      setTimeout(function () { try { p.focus(); } catch (e) {} }, 1500);
+    });
+  </script>
+</body>
+</html>
