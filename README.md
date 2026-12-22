@@ -74,3 +74,9 @@ deliberate legal posture, not an oversight.
 Super Mario 63 is a not-for-profit fangame using material (c) Nintendo /
 HAL Laboratory / Sora Ltd. The SWF ships as published by Runouw in his
 public source repo. Ruffle is MIT/Apache-2.0. No endorsement implied.
+## Branding / launcher icon
+
+`branding/SuperMario63Logo.webp` is the launcher icon source art (Super Mario 63
+logo, awesome-games wiki). It is rendered into `app/src/main/res/mipmap-*`
+(adaptive icon + legacy densities) and is NOT covered by the MIT code license
+above: it is Super Mario 63 fan-game material, kept for identification only.

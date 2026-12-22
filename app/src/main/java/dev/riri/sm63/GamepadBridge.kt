@@ -21,8 +21,10 @@ import kotlin.math.abs
  *
  * Mapping (standard gamepad):
  *  left stick / hat / d-pad -> arrow keys
- *  A -> Z (jump), B -> X (spin), X -> C (action), Y -> SPACE
- *  START -> P (pause), L1/R1 -> SHIFT (the game's modifier key)
+ *  A/L1 -> Z, B -> X (spin), X/R1/R2 -> C (action/fludd), Y -> DPAD_UP (jump)
+ *  START/SELECT -> P (pause), L2 -> MINUS (zoom out), L3/R3 -> zoom out/in
+ *  (SM63 jumps on UP, not Z; R1/R2 join X so fludd works whichever code
+ *   a controller reports for that button.)
  */
 class GamepadBridge(
     private val context: Context,
@@ -94,12 +96,14 @@ class GamepadBridge(
             KeyEvent.KEYCODE_BUTTON_A -> KeyEvent.KEYCODE_Z
             KeyEvent.KEYCODE_BUTTON_B -> KeyEvent.KEYCODE_X
             KeyEvent.KEYCODE_BUTTON_X -> KeyEvent.KEYCODE_C
-            KeyEvent.KEYCODE_BUTTON_Y -> KeyEvent.KEYCODE_SPACE
+            KeyEvent.KEYCODE_BUTTON_Y -> KeyEvent.KEYCODE_DPAD_UP
             KeyEvent.KEYCODE_BUTTON_START -> KeyEvent.KEYCODE_P
-            KeyEvent.KEYCODE_BUTTON_L1 -> KeyEvent.KEYCODE_SHIFT_LEFT
-            KeyEvent.KEYCODE_BUTTON_R1 -> KeyEvent.KEYCODE_SHIFT_RIGHT
+            KeyEvent.KEYCODE_BUTTON_L1 -> KeyEvent.KEYCODE_Z
+            KeyEvent.KEYCODE_BUTTON_THUMBL -> KeyEvent.KEYCODE_MINUS
+            KeyEvent.KEYCODE_BUTTON_THUMBR -> KeyEvent.KEYCODE_EQUALS
+            KeyEvent.KEYCODE_BUTTON_R1 -> KeyEvent.KEYCODE_C
             KeyEvent.KEYCODE_BUTTON_L2 -> KeyEvent.KEYCODE_MINUS
-            KeyEvent.KEYCODE_BUTTON_R2 -> KeyEvent.KEYCODE_EQUALS
+            KeyEvent.KEYCODE_BUTTON_R2 -> KeyEvent.KEYCODE_C
             KeyEvent.KEYCODE_BUTTON_SELECT -> KeyEvent.KEYCODE_P
             else -> return false
         }
